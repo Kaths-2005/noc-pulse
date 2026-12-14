@@ -1,6 +1,7 @@
 """NOC PULSE command line.
 
   python main.py ingest [--workers N]    stream kpi_5min.csv into SQLite
+  python main.py backfill [--file F]     merge very-late rows (kpi_late.csv), highest ingest_seq wins
   python main.py analyze [--set KEY=VALUE]  run all detections, print headline numbers (A6, A7 ...)
   python main.py benchmark               run 1 and 4 workers, check equal results
   python main.py serve [--port 8000]     JSON API (standard library only)
@@ -15,6 +16,11 @@ def cmd_ingest(a):
     from pipeline.processor import run_pipeline
     stats = run_pipeline(workers=a.workers)
     print(json.dumps(stats, indent=2))
+
+
+def cmd_backfill(a):
+    from pipeline.backfill import run_backfill
+    print(json.dumps(run_backfill(a.file), indent=2))
 
 
 def apply_overrides(pairs):
@@ -56,6 +62,7 @@ def main(argv=None):
     s = sub.add_parser("analyze")
     s.add_argument("--set", action="append", metavar="KEY=VALUE", help="override a config.py value for this run")
     s.set_defaults(fn=cmd_analyze)
+    s = sub.add_parser("backfill"); s.add_argument("--file", default=None); s.set_defaults(fn=cmd_backfill)
     sub.add_parser("benchmark").set_defaults(fn=cmd_benchmark)
     s = sub.add_parser("serve"); s.add_argument("--port", type=int, default=8000); s.set_defaults(fn=cmd_serve)
     a = p.parse_args(argv)

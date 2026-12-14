@@ -35,3 +35,11 @@ def test_maintenance_strategy_is_configurable(monkeypatch):
     assert maintenance.classify(inc, w)[0] == "unplanned"
     monkeypatch.setattr(config, "MAINTENANCE_STRATEGY", "any_overlap")
     assert maintenance.classify(inc, w)[0] == "planned"
+
+
+def test_change_request_three_consecutive_down(monkeypatch):
+    monkeypatch.setattr(config, "MIN_CONSECUTIVE_DOWN", 3)
+    two = make_ds([[300, 0, 0, 300, 300, 300]])
+    three = make_ds([[300, 0, 0, 0, 300, 300]])
+    assert incidents.cell_incidents(two) == []
+    assert len(incidents.cell_incidents(three)) == 1

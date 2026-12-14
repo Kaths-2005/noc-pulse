@@ -32,7 +32,7 @@ BYTES_PER_GB = 1_000_000_000
 
 # ----------------------------------------------------------------- availability / incidents (R4, R5)
 DOWN_AVAIL_SEC_MAX = 0        # a cell is DOWN only when avail_sec <= this (original: == 0)
-MIN_CONSECUTIVE_DOWN = 2      # R5: at least two consecutive down intervals
+MIN_CONSECUTIVE_DOWN = 3      # CHANGE REQUEST: was 2 (R5). An incident needs 3 down intervals in a row
 SITE_MERGE_TOLERANCE_MIN = 0  # 0 = merge only overlapping cell incidents; 5 = also merge touching ones
 EXCLUDE_DECOMMISSIONED_DOWN = True
 

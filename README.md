@@ -101,6 +101,14 @@ strategy function, (4) `python -m pytest -q`, (5) `python main.py analyze` (or t
 | duplicate rule | `pipeline/deduplication.py` | - (needs re-ingest) |
 | sleeping / health thresholds | `sleeping_cells.py`, `health_score.py` | `SLEEP_*`, `HEALTH_*` |
 
+**Change request applied (shown in the invigilator session):**
+1. `kpi_late.csv` (94 rows, more than 2 h late) is merged by `python main.py backfill` (`pipeline/backfill.py`):
+   R1 still decides - highest `ingest_seq` wins. 72 gaps filled, 22 readings replaced, 0 ignored.
+   One filled gap revealed a full-site outage at MH6527 (all 3 cells, 40 min, unplanned).
+2. `MIN_CONSECUTIVE_DOWN` changed from 2 to 3 in `config.py`.
+Result: clean readings 273,266; traffic 67,318.65 GB; mean PRB 42.02 %; 18 unplanned incidents (26 site incidents, 8 planned);
+sleeping suspects unchanged. Before the change: 273,194 / 67,315.97 GB / 42.03 % / 20 unplanned.
+
 Everything except the pipeline rules recalculates from stored readings without re-ingesting. No change request has been guessed or pre-applied.
 
 ## 10. Features not completed

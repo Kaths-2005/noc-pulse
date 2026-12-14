@@ -155,7 +155,7 @@ def headline(r):
     return {"handover_ref": config.HANDOVER_REF,
             "traffic_strategy": config.TRAFFIC_STRATEGY, "maintenance_strategy": config.MAINTENANCE_STRATEGY,
             "total_rows_read": r.pipeline_stats.get("total_rows_read"),
-            "unique_readings": r.pipeline_stats.get("unique_readings"),
+            "A1_clean_readings": int(r.ds.present.sum()),
             "duplicate_rows_removed": r.pipeline_stats.get("duplicate_rows_removed"),
             "A6_total_traffic_gb": f"{s['total_traffic_gb']:.2f}",
             "mean_prb_pct": f"{s['avg_prb_pct']:.2f}",

@@ -94,3 +94,24 @@ def test_one_worker_and_two_workers_give_identical_results(tmp_path):
     got = sqlite3.connect(tmp_path / "a.db").execute(
         "SELECT dl_bytes_total FROM readings WHERE cell_id='S0-1' AND ts=?", (T0 + 50 * STEP,)).fetchone()
     assert got[0] == 777                      # later ingest_seq won
+
+
+def test_backfill_fills_gaps_replaces_lower_seq_and_ignores_higher(tmp_path):
+    from pipeline.backfill import run_backfill
+    kpi = tmp_path / "k.csv"
+    _write_kpi(kpi, n_cells=2, n_int=10)              # seq = i*2 + c + 1
+    db = tmp_path / "a.db"
+    run_pipeline(kpi, db, workers=1, show_progress=False, write_status=False)
+    import datetime as dt
+    ts = lambda i: dt.datetime.fromtimestamp(T0 + i * STEP, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    late = tmp_path / "late.csv"
+    late.write_text("ingest_seq,ts,cell_id,dl_bytes_total,prb_util,rrc_conn,drop_calls,call_attempts,avail_sec\n"
+                    f"900,{ts(3)},S0-1,555,1.0,1,0,1,300\n"        # replaces (900 > stored)
+                    f"1,{ts(4)},S1-1,555,1.0,1,0,1,300\n"          # ignored (stored seq is higher)
+                    f"901,{ts(20)},S0-1,777,1.0,1,0,1,300\n"       # gap fill (new timestamp)
+                    f"902,{ts(20)},S0-1,888,1.0,1,0,1,300\n")      # duplicate in late file: 902 wins
+    st = run_backfill(late, db)
+    assert (st["gaps_filled"], st["readings_replaced"], st["late_rows_ignored_lower_seq"]) == (1, 1, 1)
+    conn = sqlite3.connect(db)
+    assert conn.execute("SELECT dl_bytes_total FROM readings WHERE cell_id='S0-1' AND ts=?", (T0 + 20 * STEP,)).fetchone()[0] == 888
+    assert conn.execute("SELECT dl_bytes_total FROM readings WHERE cell_id='S0-1' AND ts=?", (T0 + 3 * STEP,)).fetchone()[0] == 555
