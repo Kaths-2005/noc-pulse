@@ -54,7 +54,10 @@ SEVERITY_MAJOR_MINUTES = 30
 # ----------------------------------------------------------------- sleeping cells
 SLEEP_FULL_AVAIL_SEC = 300           # cell must report (near) full availability
 SLEEP_MIN_RUN_INTERVALS = 12         # >= 1 hour of consecutive suspicious intervals
-SLEEP_BASELINE_MIN_BYTES = 1_000_000 # yesterday's traffic must clearly exceed this
+SLEEP_BASELINE_MIN_BYTES = 50_000_000 # yesterday's traffic (per 5 min) must clearly exceed this;
+                                      # natural night-time traffic is < 5 MB, busy hours are ~150-600 MB
+SLEEP_BASELINE_FULL_BYTES = 200_000_000 # baseline this strong earns all the "baseline" points
+SLEEP_ALLOW_MISSING_GAP = 2          # up to N missing readings inside a run do not break it
 SLEEP_MIN_SCORE = 40                 # below this a cell is not reported
 SLEEP_HIGH_CONFIDENCE = 75
 SLEEP_MEDIUM_CONFIDENCE = 50
@@ -66,7 +69,7 @@ SLEEP_DURATION_FULL_SCORE_INTERVALS = 48   # 4 h run gives the full duration poi
 
 # ----------------------------------------------------------------- health score
 HEALTH_WEIGHTS = {                   # must sum to 100
-    "availability": 40, "outages": 20, "sleeping": 25, "traffic": 10, "prb": 5,
+    "availability": 35, "outages": 20, "sleeping": 30, "traffic": 10, "prb": 5,
 }
 HEALTH_HEALTHY_MIN = 80
 HEALTH_ATTENTION_MIN = 50            # below this = critical
